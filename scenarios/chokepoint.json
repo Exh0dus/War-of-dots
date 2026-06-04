@@ -1,0 +1,11 @@
+{
+  "name": "chokepoint",
+  "seed": 31,
+  "max_ticks": 7000,
+  "decision_interval": 45,
+  "feature_interval": 45,
+  "replay_interval": 45,
+  "initial_troops_per_player": 10,
+  "spawn_spread": 55.0,
+  "layout": "facing_front"
+}

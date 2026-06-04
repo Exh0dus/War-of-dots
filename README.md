@@ -113,4 +113,153 @@ Key: P,
 Toggle Pause,  Toggles the pause state; interrupts event processing and signals the server to pause/unpause. Requres both players signalling to stop the simulation.
 
 
+Battlefield Intelligence Workbench
+==================================
+
+The repository now includes a complete inspection and agent-training layer around the real
+`wod_server.Environment` simulation. The original network server/client still work, while the
+new local viewer removes the server/client setup burden when inspecting AI fields.
+
+Install
+-------
+
+```powershell
+uv sync
+```
+
+Run the live game and overlays
+------------------------------
+
+```powershell
+uv run python run_interactive.py
+```
+
+The live viewer starts a real local simulation with `front_reinforcer` versus
+`greedy_objective`. Unit and city orders bind to exact live entity IDs. The right side of the
+window is a scrolling console that reports commands, captures, losses, production, exports,
+and learning updates.
+
+Useful alternatives:
+
+```powershell
+uv run python run_interactive.py --agent-a human
+uv run python run_interactive.py --agent-a front_reinforcer --agent-b random
+```
+
+Live/replay controls:
+
+```text
+F1       toggle battlefield intelligence overlay
+1        terrain movement cost
+2 / 3    friendly / enemy force density
+4        relative force at selected time window
+5 / 6    friendly / enemy ETA
+7 / 8    friendly / enemy threat
+9        contested control
+0        front-line segments and risk labels
+F        cycle projected friendly/enemy/relative force
+C        cycle friendly/enemy/contested control
+O        objective-value field
+[ / ]    previous / next time window (now, 5s, 15s, 30s, 60s)
+U        show/hide exact contributing unit IDs in hover details
+P / N    pause / single step
+E        export the current raw state, fronts, and NPZ channels
+L        enable/disable online doctrine hill-climbing
+A        cycle player 0 between human, front, greedy, and random control
+Tab      switch analysis perspective
+PageUp/PageDown, mouse wheel over panel
+         scroll the text console
+left click
+         select a player-0 unit/city/front or inspect a cell
+right click
+         issue an exact-unit movement or city rally order
+```
+
+Headless matches and replay
+---------------------------
+
+```powershell
+uv run python run_headless.py --max-ticks 4500
+uv run python view_replay.py runs/latest/replay.jsonl
+```
+
+For periodic raw/tensor exports during a headless run:
+
+```powershell
+uv run python run_headless.py --snapshot-interval 450 --snapshot-root runs/batch_snapshots
+```
+
+The result JSON contains objective, force, control, losses, production, front stability,
+breakthrough, command, and invalid-command metrics. Replays store raw grounded states and
+recompute current overlays when viewed.
+
+Tournaments
+-----------
+
+```powershell
+uv run python run_tournament.py `
+  --agents random,greedy_objective,front_reinforcer `
+  --scenarios scenarios/basic_01.json,scenarios/symmetric_front.json `
+  --games-per-matchup 2 `
+  --output runs/tournament_001
+```
+
+Outputs include per-match JSON, replay JSONL, `summary.json`, and `summary.csv`.
+
+Learning
+--------
+
+After validating the overlays, press `L` in the live viewer to turn on transparent online
+doctrine adaptation. For repeatable offline evolution:
+
+```powershell
+uv run python run_learning.py `
+  --population 6 `
+  --generations 3 `
+  --output runs/learning_001
+```
+
+The learner evaluates bounded doctrine parameters through real headless matches, saves each
+generation, and writes `best_doctrine.json`. Load it into a match with:
+
+```powershell
+uv run python run_headless.py --doctrine-a runs/learning_001/best_doctrine.json
+```
+
+Snapshot format
+---------------
+
+Pressing `E` writes a timestamped folder under `runs/snapshots`:
+
+```text
+metadata.json
+state.json
+fronts.json
+channels.npz
+```
+
+The state includes exact units, cities, objectives, terrain, orders, health, and ownership.
+The NPZ contains every named tensor channel.
+
+Tests
+-----
+
+```powershell
+uv run python -m unittest tests/war_ai_test.py -v
+uv run python -m unittest discover -s tests -p "*_test.py" -v
+```
+
+The legacy `post_office_test.py` additionally requires a native SpatiaLite library and a
+configured `SPATIALITE_LIBRARY_PATH`; it is unrelated to the battlefield simulation.
+
+Implementation plans
+--------------------
+
+The saved goals and detailed implementation plans are in:
+
+- `plans/GOALS.md`
+- `plans/PHASE_1_IMPLEMENTATION.md`
+- `plans/PHASE_2_IMPLEMENTATION.md`
+
+
 

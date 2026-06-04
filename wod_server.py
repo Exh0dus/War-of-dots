@@ -433,7 +433,7 @@ class Environment:
                     healing_power = (1 - (border_avg / 2)) - dist_penal
                 else:
                     healing_power = -0.5
-                troop.health += int(healing_power / 25)
+                troop.health += healing_power / 25
                 if troop.health > 100:
                     troop.health = 100
 
@@ -575,7 +575,7 @@ class Environment:
                         on_terrain = new_terrain
 
                 if enemies_in_range:
-                    attack_power = int(self.terrain_attacks[on_terrain] / 25)
+                    attack_power = self.terrain_attacks[on_terrain] / 25
                     closest = min(enemies_in_range, key=lambda x: x[1])
                     closest[0].health -= attack_power
 

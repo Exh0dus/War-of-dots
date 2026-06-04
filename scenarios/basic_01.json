@@ -1,0 +1,11 @@
+{
+  "name": "basic_01",
+  "seed": 1,
+  "max_ticks": 4500,
+  "decision_interval": 45,
+  "feature_interval": 45,
+  "replay_interval": 45,
+  "initial_troops_per_player": 6,
+  "spawn_spread": 45.0,
+  "layout": "home"
+}
